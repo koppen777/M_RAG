@@ -1,0 +1,92 @@
+[
+  {
+    "id": "single_hop_1",
+    "category": "single-hop",
+    "question": "什么是自注意力机制？",
+    "expected_doc_ids": [1],
+    "expected_keywords": ["自注意力"],
+    "min_keyword_hits": 1,
+    "answer_eval": true
+  },
+  {
+    "id": "single_hop_2",
+    "category": "single-hop",
+    "question": "RAG的全称是什么？",
+    "expected_doc_ids": [5],
+    "expected_keywords": ["检索增强生成", "Retrieval-Augmented Generation"],
+    "min_keyword_hits": 1,
+    "answer_eval": true
+  },
+  {
+    "id": "single_hop_3",
+    "category": "single-hop",
+    "question": "FAISS是哪家公司开源的？",
+    "expected_doc_ids": [4],
+    "expected_keywords": ["Facebook"],
+    "min_keyword_hits": 1,
+    "answer_eval": true
+  },
+  {
+    "id": "oral_query_1",
+    "category": "oral-query",
+    "question": "那个谷歌出的双向的预训练模型叫啥来着",
+    "expected_doc_ids": [2],
+    "expected_keywords": ["BERT"],
+    "min_keyword_hits": 1,
+    "answer_eval": true
+  },
+  {
+    "id": "oral_query_2",
+    "category": "oral-query",
+    "question": "向量库哪个最快",
+    "expected_doc_ids": [4],
+    "expected_keywords": ["FAISS", "HNSW", "ANN"],
+    "min_keyword_hits": 1,
+    "answer_eval": false
+  },
+  {
+    "id": "oral_query_3",
+    "category": "oral-query",
+    "question": "大模型瞎说话怎么解决",
+    "expected_doc_ids": [6],
+    "expected_keywords": ["RAG", "幻觉"],
+    "min_keyword_hits": 1,
+    "answer_eval": true
+  },
+  {
+    "id": "multi_hop_1",
+    "category": "multi-hop",
+    "question": "BERT用到了哪种架构，这种架构的核心创新是什么？",
+    "expected_doc_ids": [1, 2],
+    "expected_keywords": ["Transformer", "自注意力"],
+    "min_keyword_hits": 2,
+    "answer_eval": true
+  },
+  {
+    "id": "multi_hop_2",
+    "category": "multi-hop",
+    "question": "RAG系统检索阶段依赖什么技术原理，这个原理最早用在什么模型上？",
+    "expected_doc_ids": [2, 3, 5],
+    "expected_keywords": ["余弦相似度", "BERT"],
+    "min_keyword_hits": 2,
+    "answer_eval": true
+  },
+  {
+    "id": "multi_hop_3",
+    "category": "multi-hop",
+    "question": "HyDE技术解决了RAG中的什么问题，这个问题与哪种相似度计算方式有关？",
+    "expected_doc_ids": [3, 7],
+    "expected_keywords": ["分布偏移", "余弦相似度"],
+    "min_keyword_hits": 2,
+    "answer_eval": true
+  },
+  {
+    "id": "multi_hop_4",
+    "category": "multi-hop",
+    "question": "提出Transformer的团队后来开发的预训练模型，其输出向量被用于哪种下游任务？",
+    "expected_doc_ids": [1, 2],
+    "expected_keywords": ["BERT", "文本分类"],
+    "min_keyword_hits": 2,
+    "answer_eval": true
+  }
+]

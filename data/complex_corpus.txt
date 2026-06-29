@@ -1,0 +1,128 @@
+# 人工智能技术知识库 - 复杂多跳推理语料库
+# 设计目标：包含相互引用的概念、口语/书面差异、多跳推理链
+
+## 文档1：Transformer架构基础
+
+Transformer是由Google在2017年论文《Attention Is All You Need》中提出的深度学习架构。其核心创新是自注意力机制（Self-Attention），彻底抛弃了此前主流的循环神经网络（RNN）结构。
+
+Transformer由编码器（Encoder）和解码器（Decoder）两部分组成。编码器将输入序列映射为隐向量表示，解码器利用编码器输出逐步生成目标序列。每个编码器层包含两个子层：多头自注意力层（Multi-Head Self-Attention）和前馈神经网络层（Feed-Forward Network）。
+
+自注意力机制的计算公式为：Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) * V，其中Q（Query）、K（Key）、V（Value）均由输入经线性变换得到。d_k是Key向量的维度，用于缩放防止梯度消失。
+
+位置编码（Positional Encoding）解决了Transformer无法感知序列顺序的问题，通过正弦和余弦函数为每个位置生成唯一编码，与词嵌入相加后输入模型。
+
+
+## 文档2：BERT与预训练语言模型
+
+BERT（Bidirectional Encoder Representations from Transformers）由Google在2018年发布，是基于Transformer编码器的预训练语言模型。与GPT系列使用单向注意力不同，BERT采用双向注意力，能同时看到上下文信息。
+
+BERT的预训练包含两个任务：掩码语言模型（Masked Language Model, MLM）和下一句预测（Next Sentence Prediction, NSP）。MLM随机遮盖15%的词元，让模型预测被遮盖的词；NSP判断两句话是否为连续段落。
+
+BERT的成功推动了预训练-微调（Pre-train Fine-tune）范式成为NLP主流。RoBERTa、ALBERT、DistilBERT等均是在BERT基础上改进的变体。中文领域有哈工大的MacBERT、百度的ERNIE等本土化版本。
+
+BERT输出的[CLS]标记向量常被用作句子级别的语义表示，广泛应用于文本分类、情感分析等下游任务。这一特性也使BERT成为早期文本向量化（Text Embedding）的重要基础。
+
+## 文档3：词嵌入与语义向量
+
+词嵌入（Word Embedding）是将词语映射到低维稠密向量空间的技术。早期代表是Word2Vec（2013年，Google）和GloVe（2014年，Stanford）。Word2Vec包含CBOW和Skip-gram两种训练方式，通过预测上下文词学习词语的分布式表示。
+
+语义相似的词在向量空间中距离较近，这一性质使得向量运算具有语义意义：经典案例"国王 - 男人 + 女人 ≈ 女王"。
+
+现代文本嵌入（Text Embedding）模型如BGE、E5、text2vec在词嵌入基础上进一步发展，能将整个句子或段落编码为固定维度向量。这类模型通常基于BERT架构，通过对比学习（Contrastive Learning）在大量语义相似/不相似句对上微调训练。
+
+向量相似度计算常用余弦相似度（Cosine Similarity）和内积（Dot Product）。RAG系统的检索阶段正是依赖这一机制：将用户查询和文档分别向量化，通过相似度排序找到最相关的文档块。
+
+## 文档4：向量数据库与近似最近邻检索
+
+向量数据库（Vector Database）专门用于存储和检索高维向量，是RAG系统的核心组件。主流向量数据库包括：FAISS（Facebook开源）、Chroma、Weaviate、Milvus、Pinecone（云服务）。
+
+FAISS（Facebook AI Similarity Search）是最广泛使用的开源向量检索库。它提供多种索引类型：Flat索引（暴力精确搜索）、IVF索引（倒排文件，加速检索）、HNSW（分层可导航小世界图，兼顾速度与精度）。
+
+近似最近邻（Approximate Nearest Neighbor, ANN）算法在牺牲少量精度的前提下大幅提升检索速度。对于百万级文档库，ANN将检索时间从O(n)降至近似O(log n)。
+
+向量数据库的性能瓶颈通常不在于检索算法，而在于向量的维度和数量。text2vec-base-multilingual模型输出768维向量，100万文档需约3GB内存。生产环境中常通过量化（Quantization）将float32压缩为int8，内存占用降低75%。
+
+## 文档5：RAG系统架构与工作流程
+
+RAG（Retrieval-Augmented Generation，检索增强生成）由Meta AI在2020年论文《Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks》中提出。其核心思想是在生成答案前先从外部知识库检索相关信息，将检索结果作为上下文输入给语言模型。
+
+RAG的标准工作流程分为两个阶段：离线索引阶段和在线检索生成阶段。离线阶段：文档加载→文本分块（Chunking）→向量化（Embedding）→存入向量数据库。在线阶段：用户查询→查询向量化→相似度检索→Top-K文档→与查询拼接→LLM生成答案。
+
+RAG相比纯LLM生成的优势：1）知识可更新，无需重新训练模型；2）可追溯信息来源，减少幻觉；3）支持私有领域知识；4）对长尾知识友好。
+
+文本分块策略对RAG效果影响显著。固定大小分块（Fixed-size Chunking）简单但可能切断语义；递归字符分块（RecursiveCharacterTextSplitter）按段落/句子边界切分，保留语义完整性；语义分块（Semantic Chunking）基于向量相似度动态确定边界，效果最好但计算开销大。
+
+## 文档6：LLM幻觉问题与缓解策略
+
+大语言模型（LLM）幻觉（Hallucination）是指模型生成看似合理但实际错误或无根据的内容。幻觉分为两类：事实性幻觉（捏造不存在的事实）和忠实性幻觉（偏离给定上下文）。
+
+RAG是缓解幻觉的主要手段之一，通过提供真实文档作为上下文，约束模型的生成范围。但RAG并不能完全消除幻觉：当检索到的文档与问题不相关时，模型仍可能产生幻觉。
+
+其他缓解幻觉的技术：1）思维链（Chain-of-Thought, CoT）提示，让模型逐步推理；2）自我一致性（Self-Consistency），多次采样取多数答案；3）引用验证（Citation Verification），要求模型引用具体文本段落；4）RLHF（人类反馈强化学习），通过人类偏好对齐减少幻觉。
+
+评估LLM幻觉的指标：ROUGE、BLEU评估文本重叠；BERTScore评估语义相似度；专门的幻觉评测基准如TruthfulQA、HaluEval。
+
+## 文档7：HyDE技术详解
+
+HyDE（Hypothetical Document Embeddings，假设性文档嵌入）由Gao等人在2022年论文《Precise Zero-Shot Dense Retrieval without Relevance Labels》中提出。其核心洞察是：用户查询（Query）和相关文档在向量空间中存在分布偏移——查询通常是疑问句，文档是陈述句，两者的嵌入向量天然存在距离。
+
+HyDE的解决方案：先让LLM根据查询生成一个假设性答案文档（即使内容可能不完全准确），再用这个假设文档的向量去检索真实文档库。假设文档与真实文档同为陈述句风格，语义空间对齐，召回率显著提升。
+
+HyDE的局限性：1）需要额外一次LLM推理，增加延迟和成本；2）当LLM对该领域完全无知时，生成的假设文档质量差，可能引入噪声；3）对于事实性很强的查询（如精确数字、日期），假设文档易产生幻觉影响检索质量。
+
+## 文档8：查询分解与多步检索
+
+查询分解（Query Decomposition）是处理复杂多跳问题的核心技术。多跳问题（Multi-hop Question）需要综合多个文档的信息才能回答，例如："提出Transformer架构的团队，同时也开发了哪个预训练语言模型？"（需先找到Transformer作者→Google，再找Google开发的预训练模型→BERT）。
+
+StepDecomposeQueryTransform是LangChain中实现逐步查询分解的组件。其工作方式是：将复杂问题分解为有序的子问题序列，每一步检索的结果作为下一步的上下文，逐步积累信息直到能回答原始问题。
+
+查询分解的主要策略：1）并行分解（Parallel Decomposition）：同时生成多个独立子查询，合并检索结果；2）顺序分解（Sequential Decomposition）：上一步结果作为下一步输入；3）树状分解（Tree Decomposition）：递归分解直到子问题可直接回答。
+
+## 文档9：LangChain框架核心组件
+
+LangChain是一个用于构建LLM应用的开源框架，由Harrison Chase于2022年10月发布。其核心设计理念是将LLM应用分解为可组合的模块化组件，通过链式调用（Chaining）串联成完整应用。
+
+LangChain的主要组件：1）Models（模型层）：统一封装LLM、Chat Model、Embedding Model的调用接口；2）Prompts（提示层）：PromptTemplate、ChatPromptTemplate管理提示词；3）Chains（链层）：组合多个组件形成处理流水线；4）Agents（智能体层）：让LLM自主决策调用哪些工具；5）Memory（记忆层）：管理对话历史；6）Retrievers（检索层）：从外部数据源获取相关文档。
+
+LangChain Expression Language（LCEL）是0.1版本后引入的新范式，用管道符（|）串联组件：chain = prompt | llm | output_parser。LCEL原生支持流式输出、异步调用、批处理，是现代LangChain应用的推荐写法。
+
+## 文档10：GPT系列与大语言模型发展
+
+GPT（Generative Pre-trained Transformer）系列由OpenAI开发，是目前最具影响力的大语言模型系列。GPT使用Transformer的解码器部分，通过自回归方式（预测下一个词）进行预训练。
+
+GPT-3（2020年）拥有1750亿参数，首次展示了大规模语言模型的涌现能力（Emergent Ability）：少样本学习（Few-shot Learning）和零样本学习（Zero-shot Learning），无需微调即可完成多种任务。
+
+ChatGPT（2022年11月）基于GPT-3.5，通过RLHF（基于人类反馈的强化学习）和指令微调（Instruction Fine-tuning）使模型更好地遵循用户指令。GPT-4（2023年）引入多模态能力，支持图像输入。
+
+国内大语言模型代表：百度文心一言（ERNIE Bot）、阿里通义千问（Qwen系列）、智谱ChatGLM、Moonshot Kimi。其中Qwen2.5系列在多项中文基准上超越同量级国际模型。
+
+## 文档11：Embedding模型评测与选型
+
+文本嵌入模型的质量直接影响RAG系统的检索效果。评测嵌入模型的主要基准：MTEB（Massive Text Embedding Benchmark）涵盖检索、聚类、分类等56个任务；C-MTEB是其中文版本。
+
+中文嵌入模型推荐（截至2024年）：1）BGE系列（北京智源）：bge-large-zh-v1.5在C-MTEB排名靠前，支持指令前缀提升检索效果；2）text2vec-base-multilingual：多语言支持，适合中英混合场景；3）M3E（Moka）：针对中文优化，开源免费；4）Qwen的embedding版本：与Qwen LLM语义空间对齐。
+
+嵌入模型选型要点：向量维度（影响存储和速度）、最大输入长度（影响长文档处理）、是否支持非对称检索（query和passage用不同编码）、推理速度（影响在线检索延迟）。
+
+## 文档12：多跳推理问题示例集
+
+以下是专为测试HyDE和查询分解技术设计的问题集，这些问题需要跨文档推理：
+
+【一跳问题（基础）】
+- "什么是自注意力机制？" （答案在文档1）
+- "RAG的全称是什么？" （答案在文档5）
+- "FAISS是哪家公司开源的？" （答案在文档4）
+
+【两跳问题（中等）】
+- "BERT用到了哪种架构，这种架构的核心创新是什么？" （文档2→文档1）
+- "RAG系统检索阶段依赖什么技术原理，这个原理最早用在什么模型上？" （文档5→文档3→文档2）
+- "HyDE技术解决了RAG中的什么问题，这个问题与哪种相似度计算方式有关？" （文档7→文档3）
+
+【三跳问题（困难）】
+- "提出Transformer的团队后来开发的预训练模型，其输出向量被用于哪种下游任务，这种任务在RAG中对应哪个组件？" （文档1→文档2→文档5）
+- "Qwen2.5模型属于哪个系列，该系列的嵌入版本在RAG中有什么优势，这个优势与HyDE的局限性有什么关联？" （文档10→文档11→文档7）
+
+【口语化查询（测试HyDE效果）】
+- "那个谷歌出的双向的预训练模型叫啥来着" → 对应文档2
+- "向量库哪个最快" → 对应文档4
+- "大模型瞎说话怎么解决" → 对应文档6

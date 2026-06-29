@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Local IDE / assistant state
+.idea/
+.vscode/
+.claude/
+.codex/
+.agents/
+
+# Runtime artifacts and generated stores
+runtime/
+**/runtime/
+**/vector_store/
+*.faiss
+*.pkl
+*.sqlite3
+*.db
+
+# Model and cache files
+cache/
+.cache/
+hf_home/
+transformers/
+sentence_transformers/
+
+# Uploaded/private documents
+uploads/
+*.pem
+*API_Key*
+*api_key*
+*secret*
+*token*
+
+# OS files
+.DS_Store
+Thumbs.db
+

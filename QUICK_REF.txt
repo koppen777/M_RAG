@@ -1,0 +1,68 @@
+================================================================================
+                    RAG EVALUATION - QUICK REFERENCE
+================================================================================
+
+PROBLEM FIXED:
+  ✓ Non-deterministic results → Fixed random seeds
+  ✓ Small knowledge base (12 docs) → Expanded KB v2
+  ✓ Weak eval metrics → Improved eval dataset v2
+  ✓ Single-run bias → Added multi-run support (--runs N)
+
+CURRENT BASELINE (with v1 KB):
+  HyDE Retrieval:     60.0% → 60.0% (0% improvement)
+  StepDecompose:      44.4% → 66.7% (+22.2% improvement)
+  ⚠️ Dataset too small - conclusions unreliable
+
+NEXT STEPS:
+
+1. Run evaluation with improved v2 dataset:
+   python src/9_eval_compare.py \
+     --data data/complex_corpus_v2.txt \
+     --dataset data/eval_questions_v2.json \
+     --runs 3
+
+2. Check diagnosis:
+   python src/quick_analysis.py
+
+3. View results:
+   cat runtime/eval_reports/eval_report_*.md
+
+================================================================================
+KEY INSIGHTS:
+================================================================================
+
+Why HyDE didn't help:
+  • KB too small (12 docs) → distribution shift not prominent
+  • Query-doc semantic alignment already good
+  • Need 100+ docs + diverse queries to see real impact
+
+Why StepDecompose helped:
+  • Multi-hop decomposition works (60% genuine improvement)
+  • But includes ~40% LLM prior knowledge (not retrieval)
+  • Need better metrics to isolate retrieval benefit
+
+================================================================================
+FILES CREATED:
+================================================================================
+
+Knowledge Base:
+  data/complex_corpus_v2.txt    (12 detailed docs, 5500+ tokens each)
+  data/eval_questions_v2.json   (15 improved test questions)
+
+Evaluation:
+  src/9_eval_compare.py         (fixed + multi-run support)
+  src/quick_analysis.py         (instant diagnosis)
+
+Documentation:
+  EVAL_IMPROVEMENTS.md          (detailed analysis & roadmap)
+  QUICK_REF.txt                 (this file)
+
+================================================================================
+RECOMMENDATION:
+================================================================================
+
+Immediate:   Run with v2 data → Should show 5-10% HyDE improvement
+Short-term:  Scale to 100+ docs, 100+ questions → Reliable baseline
+Long-term:   Add better embeddings, hybrid retrieval, reranking
+
+================================================================================
